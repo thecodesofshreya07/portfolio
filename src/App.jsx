@@ -101,7 +101,7 @@ const PROJECTS = [
 
 const EXPERIENCE = [
   {
-    year: "June 2026 – Present",
+    year: "June 2026 – December 2026",
     title: "Full Stack Development Intern",
     org: "Cpiombo Servtec Pvt. Ltd. · Hybrid, Mumbai",
     points: [
@@ -1435,7 +1435,7 @@ export default function Portfolio() {
             {/* Info Cards Grid (Symmetrical 2x2) */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               {[
-                { label: "Education", val: "B.E. Computer Engg", sub: "2024–Present" },
+                { label: "Education", val: "B.E. Computer Engg", sub: "2024-2028" },
                 { label: "Location", val: "Mumbai, India", sub: "Open to remote & on-site" },
                 { label: "CGPA", val: "9.5", sub: "Cumulative (all semesters)" },
                 { label: "Career Goal", val: "Software Developer" },

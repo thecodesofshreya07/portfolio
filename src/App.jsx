@@ -517,7 +517,7 @@ function ContactGrid() {
             {val}
           </span>
           <span style={{ marginTop: 16, fontSize: 12.5, color: "#38bdf8", fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>
-            Open Link ↗
+            Open Link
           </span>
         </a>
       ))}
@@ -894,7 +894,7 @@ export default function Portfolio() {
               e.currentTarget.style.boxShadow = "0 0 20px rgba(255, 255, 255, 0.4)";
             }}
           >
-            Resume PDF ↗
+            Resume PDF
           </a>
 
           <button
@@ -1061,7 +1061,7 @@ export default function Portfolio() {
               e.currentTarget.style.boxShadow = "0 0 24px rgba(255, 255, 255, 0.4)";
             }}
           >
-            View Projects ↗
+            View Projects
           </button>
 
           <button
@@ -1175,7 +1175,7 @@ export default function Portfolio() {
                     onMouseOver={(e) => { e.currentTarget.style.background = "rgba(255, 114, 159, 0.25)"; }}
                     onMouseOut={(e) => { e.currentTarget.style.background = "rgba(255, 255, 255, 0.12)"; }}
                   >
-                    {label} ↗
+                    {label}
                   </a>
                 ))}
               </div>
@@ -1382,7 +1382,7 @@ export default function Portfolio() {
                     onMouseOver={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.22)"; }}
                     onMouseOut={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.12)"; }}
                   >
-                    GitHub ↗
+                    GitHub
                   </a>
                   {p.live && (
                     <a
@@ -1412,7 +1412,7 @@ export default function Portfolio() {
                         e.currentTarget.style.boxShadow = "0 0 16px rgba(255, 255, 255, 0.35)";
                       }}
                     >
-                      Live Demo ↗
+                      Live Demo
                     </a>
                   )}
                 </div>

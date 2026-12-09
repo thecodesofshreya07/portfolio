@@ -704,46 +704,79 @@ export default function Portfolio() {
   const [activeNav, setActiveNav] = useState("Home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
-  const [showAudioPrompt, setShowAudioPrompt] = useState(() => {
+  const [soundOn, setSoundOn] = useState(() => {
     try {
-      localStorage.removeItem("shreya_audio_choice");
+      return sessionStorage.getItem("shreya_audio_choice") !== "dismissed";
     } catch {
-      // ignore
+      return true;
     }
-    return !sessionStorage.getItem("shreya_audio_choice");
   });
 
   const toggleSound = () => {
-    const isNowPlaying = sound.toggleSound();
-    setSoundOn(isNowPlaying);
-    sessionStorage.setItem("shreya_audio_choice", isNowPlaying ? "enabled" : "dismissed");
-  };
-
-  const handleEnableAudio = () => {
-    sessionStorage.setItem("shreya_audio_choice", "enabled");
-    sound.startBgAudio(true).then(() => {
+    if (soundOn) {
+      sound.stopBgAudio();
+      setSoundOn(false);
+      try {
+        sessionStorage.setItem("shreya_audio_choice", "dismissed");
+      } catch {
+        // ignore
+      }
+    } else {
+      try {
+        sessionStorage.setItem("shreya_audio_choice", "enabled");
+      } catch {
+        // ignore
+      }
+      sound.startBgAudio(true);
       setSoundOn(true);
-      setShowAudioPrompt(false);
-    });
-  };
-
-  const handleDismissAudio = () => {
-    sessionStorage.setItem("shreya_audio_choice", "dismissed");
-    sound.stopBgAudio();
-    setSoundOn(false);
-    setShowAudioPrompt(false);
+    }
   };
 
   useEffect(() => {
-    const savedChoice = sessionStorage.getItem("shreya_audio_choice");
-    if (savedChoice === "enabled") {
-      sound.startBgAudio().then((started) => {
+    let savedChoice = null;
+    try {
+      savedChoice = sessionStorage.getItem("shreya_audio_choice");
+    } catch {
+      // ignore
+    }
+
+    if (savedChoice === "dismissed") {
+      sound.stopBgAudio();
+      return;
+    }
+
+    let cleanedUp = false;
+    const events = ["pointerdown", "keydown", "touchstart", "click"];
+
+    const cleanupListeners = () => {
+      if (cleanedUp) return;
+      cleanedUp = true;
+      events.forEach((evt) => window.removeEventListener(evt, unlockAudio, true));
+    };
+
+    const unlockAudio = (e) => {
+      if (e?.target?.closest?.("[data-sound-toggle]")) return;
+      if (sound.isExplicitlyMuted) {
+        cleanupListeners();
+        return;
+      }
+      sound.startBgAudio(true).then((started) => {
         if (started) {
           setSoundOn(true);
+          cleanupListeners();
         }
       });
-    }
+    };
+
+    sound.startBgAudio(true).then((started) => {
+      if (started) {
+        setSoundOn(true);
+      } else {
+        events.forEach((evt) => window.addEventListener(evt, unlockAudio, { capture: true, passive: true }));
+      }
+    });
+
+    return cleanupListeners;
   }, []);
 
   useEffect(() => {
@@ -816,171 +849,6 @@ export default function Portfolio() {
       {/* ── 1. PHOTOREALISTIC OCEANIC BACKGROUND WITH CAUSTICS & LIGHT RAYS ── */}
       <OceanicCanvas />
 
-      {/* ── Audio Permission Entrance Modal (for browsers blocking autoplay) ── */}
-      {/* ── Ocean-Themed Audio Permission Entrance Modal ── */}
-      {showAudioPrompt && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "20px",
-            background: "radial-gradient(ellipse at 50% 0%, rgba(13, 34, 51, 0.94) 0%, rgba(6, 20, 32, 0.96) 55%, rgba(3, 10, 17, 0.98) 100%)",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
-            overflow: "hidden",
-          }}
-        >
-          {/* Ambient Light Rays */}
-          <div className="intro-modal-rays" />
-
-          {/* Floating Theme-Colored Bubbles */}
-          {[
-            { size: 14, left: "6%", duration: 11, delay: 0, type: "cyan" },
-            { size: 8, left: "14%", duration: 14, delay: 2.5, type: "pink" },
-            { size: 20, left: "22%", duration: 9, delay: 5.2, type: "cyan" },
-            { size: 10, left: "31%", duration: 16, delay: 1.1, type: "pink" },
-            { size: 16, left: "42%", duration: 12, delay: 6.4, type: "cyan" },
-            { size: 7, left: "54%", duration: 15, delay: 3.2, type: "pink" },
-            { size: 22, left: "63%", duration: 10, delay: 4.8, type: "cyan" },
-            { size: 12, left: "74%", duration: 13, delay: 0.8, type: "pink" },
-            { size: 18, left: "83%", duration: 11, delay: 7.1, type: "cyan" },
-            { size: 9, left: "92%", duration: 17, delay: 2.1, type: "pink" },
-            { size: 15, left: "10%", duration: 13, delay: 8.5, type: "pink" },
-            { size: 11, left: "27%", duration: 10, delay: 9.3, type: "cyan" },
-            { size: 24, left: "48%", duration: 12, delay: 3.9, type: "cyan" },
-            { size: 8, left: "69%", duration: 15, delay: 1.7, type: "pink" },
-            { size: 17, left: "88%", duration: 10, delay: 4.2, type: "cyan" },
-          ].map((b, idx) => (
-            <div
-              key={idx}
-              className={`intro-modal-bubble ${b.type === "pink" ? "intro-bubble-pink" : "intro-bubble-cyan"}`}
-              style={{
-                width: b.size,
-                height: b.size,
-                left: b.left,
-                bottom: "-30px",
-                animationDuration: `${b.duration}s`,
-                animationDelay: `${b.delay}s`,
-              }}
-            />
-          ))}
-
-          {/* Floating Subtle Jellyfish SVGs */}
-          <svg
-            className="intro-modal-jelly"
-            style={{ top: "8%", left: "8%", width: "clamp(60px, 8vw, 84px)", opacity: 0.22 }}
-            viewBox="0 0 100 140"
-            fill="none"
-          >
-            <ellipse cx="50" cy="45" rx="40" ry="35" fill="rgba(56, 189, 248, 0.45)" />
-            <path
-              d="M15 55 Q20 100 15 135 M30 60 Q35 105 28 135 M50 62 Q50 110 50 138 M70 60 Q65 105 72 135 M85 55 Q80 100 85 135"
-              stroke="#38bdf8"
-              strokeWidth="2"
-              fill="none"
-              strokeLinecap="round"
-            />
-          </svg>
-          <svg
-            className="intro-modal-jelly"
-            style={{ bottom: "10%", right: "6%", width: "clamp(70px, 9vw, 100px)", animationDelay: "-4s", opacity: 0.2 }}
-            viewBox="0 0 100 140"
-            fill="none"
-          >
-            <ellipse cx="50" cy="45" rx="40" ry="35" fill="rgba(255, 114, 159, 0.45)" />
-            <path
-              d="M15 55 Q20 100 15 135 M30 60 Q35 105 28 135 M50 62 Q50 110 50 138 M70 60 Q65 105 72 135 M85 55 Q80 100 85 135"
-              stroke="#ff729f"
-              strokeWidth="2"
-              fill="none"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          {/* Glass Card */}
-          <div
-            className="audio-modal-anim"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              position: "relative",
-              width: 540,
-              maxWidth: "92vw",
-              padding: "48px 40px 36px",
-              borderRadius: 20,
-              background: "linear-gradient(160deg, rgba(14, 34, 50, 0.72), rgba(6, 16, 26, 0.88))",
-              backdropFilter: "blur(18px)",
-              WebkitBackdropFilter: "blur(18px)",
-              border: "1px solid rgba(56, 189, 248, 0.22)",
-              boxShadow: "0 24px 64px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
-              textAlign: "center",
-              zIndex: 10,
-            }}
-          >
-            {/* Animated Soundwave Equalizer Mark */}
-            <div className="intro-modal-wave">
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-
-            <div
-              style={{
-                color: "#38bdf8",
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: "3.5px",
-                textTransform: "uppercase",
-                marginBottom: 14,
-                opacity: 0.9,
-              }}
-            >
-              BELOW THE SURFACE
-            </div>
-
-            <h2
-              style={{
-                fontSize: "clamp(22px, 4.5vw, 30px)",
-                fontWeight: 800,
-                color: "#f2f6f9",
-                lineHeight: 1.3,
-                letterSpacing: "-0.3px",
-                marginBottom: 14,
-              }}
-            >
-              Listen for what remains unheard.
-            </h2>
-
-            <div
-              style={{
-                color: "rgba(200, 218, 230, 0.7)",
-                fontSize: 15,
-                lineHeight: 1.6,
-                maxWidth: 400,
-                margin: "0 auto 32px",
-              }}
-            >
-              The eye sees the surface. Sound reveals the depth.
-            </div>
-
-            <button onClick={handleEnableAudio} className="intro-modal-cta">
-              Enable Sound
-            </button>
-
-            <button onClick={handleDismissAudio} className="intro-modal-silence">
-              Continue in silence
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* ── 2. PEACHWEB FLOATING FROSTED HEADER ── */}
       <header
         style={{
@@ -1050,6 +918,7 @@ export default function Portfolio() {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {/* Audio Soundscape Toggle Button (Michael Gatt style) */}
           <button
+            data-sound-toggle="true"
             onClick={toggleSound}
             title={soundOn ? "Mute soundscape" : "Enable atmospheric soundscape"}
             aria-label="Toggle Sound"

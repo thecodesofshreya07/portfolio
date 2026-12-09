@@ -138,28 +138,6 @@ const ACHIEVEMENTS = [
   },
 ];
 
-const LEARNING_TRACKS = [
-  {
-    category: "Frontend Expansion",
-    color: "#38bdf8",
-    icon: "⬡",
-    items: [
-      { name: "TypeScript", progress: 32, note: "Type systems, generics, utility types" },
-      { name: "Angular", progress: 24, note: "Components, RxJS, dependency injection" },
-    ],
-  },
-  {
-    category: "Backend & Infrastructure",
-    color: "#4ef2d2",
-    icon: "⬡",
-    items: [
-      { name: "Docker & Containerization", progress: 45, note: "Images, docker-compose" },
-      { name: "Redis & Caching", progress: 100, note: "Cache strategies, TTL patterns" },
-      { name: "Rate Limiting", progress: 88 },
-    ],
-  },
-];
-
 // ─── Typewriter ───────────────────────────────────────────────────────────────
 function useTypewriter(words, speed = 80, pause = 1800) {
   const [display, setDisplay] = useState("");
@@ -543,104 +521,6 @@ function ContactGrid() {
           </span>
         </a>
       ))}
-    </div>
-  );
-}
-
-// ─── Currently Learning Tracks ────────────────────────────────────────────────
-function LearningBar({ progress, color, animate }) {
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    if (animate) {
-      const t = setTimeout(() => setWidth(progress), 120);
-      return () => clearTimeout(t);
-    }
-  }, [animate, progress]);
-
-  return (
-    <div style={{ height: 6, borderRadius: 99, background: "rgba(255,255,255,0.08)", overflow: "hidden", flex: 1 }}>
-      <div
-        style={{
-          height: "100%",
-          borderRadius: 99,
-          background: `linear-gradient(90deg, ${color}, #ff729f)`,
-          width: `${width}%`,
-          transition: "width 1.2s cubic-bezier(0.22, 1, 0.36, 1)",
-          boxShadow: `0 0 10px ${color}88`,
-        }}
-      />
-    </div>
-  );
-}
-
-function CurrentlyLearning() {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) setVisible(true);
-    }, { threshold: 0.2 });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, []);
-
-  return (
-    <div ref={ref} style={{ marginTop: 52 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: "#ff9ebb", textTransform: "uppercase", letterSpacing: "0.18em" }}>
-          Currently Learning
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "3px 14px", borderRadius: 99, background: "rgba(78, 242, 210, 0.15)", border: "1px solid rgba(78, 242, 210, 0.35)" }}>
-          <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#4ef2d2", boxShadow: "0 0 8px #4ef2d2" }} />
-          <span style={{ fontSize: 11, fontWeight: 700, color: "#4ef2d2", letterSpacing: "0.08em", textTransform: "uppercase" }}>Active</span>
-        </div>
-      </div>
-
-      <p style={{ fontSize: 14.5, color: "#cbd5e1", lineHeight: 1.8, fontWeight: 300, maxWidth: 660, marginBottom: 28 }}>
-        Always picking up something new. Expanding into large-scale frontend architecture with{" "}
-        <span style={{ color: "#ffffff", fontWeight: 600 }}>TypeScript</span> &{" "}
-        <span style={{ color: "#ffffff", fontWeight: 600 }}>Angular</span>, and going deep on backend infrastructure —{" "}
-        <span style={{ color: "#ffffff", fontWeight: 600 }}>Docker</span>, <span style={{ color: "#ffffff", fontWeight: 600 }}>Redis</span>, <span style={{ color: "#ffffff", fontWeight: 600 }}>rate limiting</span>, and the whole ecosystem.
-      </p>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 20 }}>
-        {LEARNING_TRACKS.map((track) => (
-          <div
-            key={track.category}
-            className="peach-card"
-            style={{
-              borderRadius: 20,
-              padding: "24px 26px",
-              position: "relative",
-              overflow: "hidden",
-            }}
-          >
-            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, ${track.color}, #ff729f)` }} />
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
-              <div style={{ width: 32, height: 32, borderRadius: 10, background: track.color + "25", border: `1px solid ${track.color}50`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, color: track.color }}>
-                {track.icon}
-              </div>
-              <span style={{ fontSize: 14, fontWeight: 700, color: "#ffffff", letterSpacing: "0.02em" }}>{track.category}</span>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              {track.items.map((item) => (
-                <div key={item.name} style={{ borderRadius: 12, padding: "10px 14px", background: "rgba(255,255,255,0.04)" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                    <LearningBar progress={item.progress} color={track.color} animate={visible} />
-                    <span style={{ fontSize: 12, fontWeight: 700, color: track.color, minWidth: 36, textAlign: "right" }}>{item.progress}%</span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                    <span style={{ fontSize: 13.5, fontWeight: 600, color: "#ffffff" }}>{item.name}</span>
-                    <span style={{ fontSize: 11.5, color: "#94a3b8", fontWeight: 300, textAlign: "right", flexShrink: 0, maxWidth: 180 }}>{item.note}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -1383,8 +1263,6 @@ export default function Portfolio() {
             ))}
           </div>
 
-          {/* Currently Learning */}
-          <CurrentlyLearning />
         </div>
       </section>
 
